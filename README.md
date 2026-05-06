@@ -41,17 +41,17 @@ Posivo combines on-the-fly pose estimation, a binary form classifier trained on 
 
 ## The model
 
-| | |
-|---|---|
-| Task | Binary classification — `good_form` vs `bad_form` |
-| Inputs | 12 pose-derived features per frame (joint angles, lateral knee deviation, hip depth, torso lean, symmetry score) |
-| Architecture | 3-layer MLP (12 → 64 → 32 → 1, ReLU + dropout, sigmoid output) |
-| Training data | ~165K samples — 117K augmented frames from user-recorded squats + 47K from a Kaggle squat-pose feature dataset (binary remap of its 6-class labels) |
-| Augmentation (user samples only) | horizontal flip, gaussian jitter (σ=0.02), time warp ±15%, flip+jitter combinations — ~15× per video |
-| Validation accuracy | **92.07%** |
-| Per-class | good — P 0.95 / R 0.92 / F1 0.94 · bad — P 0.87 / R 0.92 / F1 0.90 |
+|                                  |                                                                                                                                                     |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Task                             | Binary classification — `good_form` vs `bad_form`                                                                                                   |
+| Inputs                           | 12 pose-derived features per frame (joint angles, lateral knee deviation, hip depth, torso lean, symmetry score)                                    |
+| Architecture                     | 3-layer MLP (12 → 64 → 32 → 1, ReLU + dropout, sigmoid output)                                                                                      |
+| Training data                    | ~165K samples — 117K augmented frames from user-recorded squats + 47K from a Kaggle squat-pose feature dataset (binary remap of its 6-class labels) |
+| Augmentation (user samples only) | horizontal flip, gaussian jitter (σ=0.02), time warp ±15%, flip+jitter combinations — ~15× per video                                                |
+| Validation accuracy              | **92.07%**                                                                                                                                          |
+| Per-class                        | good — P 0.95 / R 0.92 / F1 0.94 · bad — P 0.87 / R 0.92 / F1 0.90                                                                                  |
 
-The model only decides good vs. bad. The *specific* error (knee cave, butt wink, forward lean, …) is diagnosed by Claude based on the feature means returned alongside the verdict.
+The model only decides good vs. bad. The _specific_ error (knee cave, butt wink, forward lean, …) is diagnosed by Claude based on the feature means returned alongside the verdict.
 
 ---
 
