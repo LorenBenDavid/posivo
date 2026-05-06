@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "app",
-    "slug": "app",
+    "name": "Posivo",
+    "slug": "posivo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,21 +10,40 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#2E6DA4"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.posivo.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Posivo needs camera access to record your squat form.",
+        "NSPhotoLibraryUsageDescription": "Posivo needs photo library access to upload squat videos.",
+        "NSMicrophoneUsageDescription": "Posivo needs microphone access to record videos."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#2E6DA4"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "package": "com.posivo.app",
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        { "cameraPermission": "Posivo needs camera access to record your squat form." }
+      ],
+      [
+        "expo-image-picker",
+        { "photosPermission": "Posivo needs photo library access to upload squat videos." }
+      ]
+    ],
+    "scheme": "posivo"
   }
 }

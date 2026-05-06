@@ -1,0 +1,7 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+python-dotenv>=1.0
+anthropic>=0.40
+# ML stack — already installed in .venv-ml; listed here for reproducibility:
+# mediapipe, opencv-python, numpy, pandas, scikit-learn, tensorflow, joblib
