@@ -401,7 +401,7 @@ function SelectOption({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1, backgroundColor: Colors.bg },
   progressContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
   progressBarBg: {
     flex: 1,
     height: 4,
-    backgroundColor: Colors.neutral,
+    backgroundColor: Colors.surfaceElevated,
     borderRadius: 2,
     overflow: 'hidden',
   },

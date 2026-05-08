@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import {
+  View, Text, StyleSheet, TextInput, TouchableOpacity,
+  KeyboardAvoidingView, Platform, ActivityIndicator,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { supabase } from '../../src/lib/supabase';
-import { Colors, Typography, Spacing, Radius } from '../../src/constants/theme';
+import { Colors, Typography, Spacing, Radius, Shadow } from '../../src/constants/theme';
 
 export default function EmailAuthScreen() {
   const [email, setEmail] = useState('');
@@ -38,48 +42,79 @@ export default function EmailAuthScreen() {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      {/* Top ambient glow */}
+      <View style={styles.glow} />
+
+      {/* Back */}
       <TouchableOpacity style={styles.back} onPress={() => router.back()}>
         <Text style={styles.backText}>← Back</Text>
       </TouchableOpacity>
 
       <View style={styles.content}>
-        <Text style={styles.title}>{isSignUp ? 'Create Account' : 'Welcome Back'}</Text>
-        <Text style={styles.subtitle}>
-          {isSignUp ? 'Start your powerlifting journey with Coach Rex.' : 'Sign in to continue training.'}
-        </Text>
+        {/* Title */}
+        <View style={styles.titleBlock}>
+          <Text style={styles.headerLabel}>{isSignUp ? 'NEW ACCOUNT' : 'WELCOME BACK'}</Text>
+          <Text style={styles.title}>{isSignUp ? 'Create Account' : 'Sign In'}</Text>
+          <Text style={styles.subtitle}>
+            {isSignUp
+              ? 'Start your powerlifting journey with Coach Rex.'
+              : 'Sign in to continue training with Coach Rex.'}
+          </Text>
+        </View>
 
+        {/* Form */}
         <View style={styles.form}>
-          <TextInput
-            style={styles.input}
-            placeholder="Email address"
-            placeholderTextColor={Colors.textSecondary}
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Password"
-            placeholderTextColor={Colors.textSecondary}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>EMAIL</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="you@example.com"
+              placeholderTextColor={Colors.textTertiary}
+              value={email}
+              onChangeText={t => { setEmail(t); setError(''); }}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </View>
 
-          {error !== '' && <Text style={styles.errorText}>{error}</Text>}
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>PASSWORD</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="••••••••"
+              placeholderTextColor={Colors.textTertiary}
+              value={password}
+              onChangeText={t => { setPassword(t); setError(''); }}
+              secureTextEntry
+            />
+          </View>
 
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleAuth} disabled={loading}>
-            {loading
-              ? <ActivityIndicator color={Colors.surface} />
-              : <Text style={styles.primaryBtnText}>{isSignUp ? 'Create Account' : 'Sign In'}</Text>
-            }
+          {error !== '' && (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
+
+          <TouchableOpacity onPress={handleAuth} disabled={loading} activeOpacity={0.9}>
+            <LinearGradient
+              colors={loading ? ['#4338CA', '#4338CA'] : ['#818CF8', '#6366F1', '#4338CA']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.primaryBtn, Shadow.primary]}
+            >
+              {loading
+                ? <ActivityIndicator color="#FFFFFF" />
+                : <Text style={styles.primaryBtnText}>
+                    {isSignUp ? 'Create Account' : 'Sign In'}
+                  </Text>
+              }
+            </LinearGradient>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)}>
+          <TouchableOpacity onPress={() => { setIsSignUp(!isSignUp); setError(''); }}>
             <Text style={styles.toggleText}>
-              {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
+              {isSignUp ? 'Already have an account?  ' : "Don't have an account?  "}
               <Text style={styles.toggleLink}>{isSignUp ? 'Sign In' : 'Sign Up'}</Text>
             </Text>
           </TouchableOpacity>
@@ -90,37 +125,34 @@ export default function EmailAuthScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
+  container: { flex: 1, backgroundColor: Colors.bg },
+  glow: {
+    position: 'absolute',
+    top: -60,
+    alignSelf: 'center',
+    width: 250,
+    height: 250,
+    borderRadius: 125,
+    backgroundColor: Colors.primaryGlow,
   },
   back: {
     paddingTop: 60,
     paddingHorizontal: Spacing.xl,
   },
-  backText: {
-    color: Colors.primary,
-    fontSize: 16,
-    fontWeight: '500',
-  },
+  backText: { ...Typography.body, color: Colors.primaryLight, fontWeight: '600' },
   content: {
     flex: 1,
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.xl,
-    gap: Spacing.md,
+    paddingTop: Spacing.lg,
+    gap: Spacing.xl,
   },
-  title: {
-    ...Typography.h2,
-    color: Colors.textPrimary,
-  },
-  subtitle: {
-    ...Typography.body,
-    color: Colors.textSecondary,
-  },
-  form: {
-    marginTop: Spacing.md,
-    gap: Spacing.md,
-  },
+  titleBlock: { gap: Spacing.sm },
+  headerLabel: { ...Typography.label, color: Colors.primary },
+  title: { ...Typography.h1, color: Colors.textPrimary },
+  subtitle: { ...Typography.body, color: Colors.textSecondary, lineHeight: 24 },
+  form: { gap: Spacing.md },
+  inputGroup: { gap: 6 },
+  inputLabel: { ...Typography.label, color: Colors.textTertiary, paddingLeft: 4 },
   input: {
     height: 56,
     backgroundColor: Colors.surface,
@@ -128,33 +160,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     fontSize: 16,
     color: Colors.textPrimary,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
+    borderWidth: 1,
+    borderColor: Colors.borderMedium,
   },
-  errorText: {
-    color: Colors.error,
-    ...Typography.caption,
+  errorBox: {
+    backgroundColor: Colors.errorGlow,
+    borderRadius: Radius.sm,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: Colors.error + '40',
   },
+  errorText: { ...Typography.caption, color: Colors.error },
   primaryBtn: {
-    backgroundColor: Colors.primary,
-    height: 56,
-    borderRadius: Radius.pill,
+    height: 58,
+    borderRadius: Radius.lg,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: Spacing.sm,
   },
-  primaryBtnText: {
-    color: Colors.surface,
-    fontSize: 17,
-    fontWeight: '600',
-  },
-  toggleText: {
-    ...Typography.caption,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-  },
-  toggleLink: {
-    color: Colors.primary,
-    fontWeight: '600',
-  },
+  primaryBtnText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', letterSpacing: 0.3 },
+  toggleText: { ...Typography.caption, color: Colors.textTertiary, textAlign: 'center' },
+  toggleLink: { color: Colors.primaryLight, fontWeight: '700' },
 });

@@ -104,7 +104,7 @@ export default function AnalysisCaptureScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: Spacing.xl },
+  container: { flex: 1, backgroundColor: Colors.bg, paddingHorizontal: Spacing.xl },
   closeBtn: {
     alignSelf: 'flex-end',
     paddingTop: 60,

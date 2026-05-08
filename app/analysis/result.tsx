@@ -188,7 +188,7 @@ export default function AnalysisResultScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1, backgroundColor: Colors.bg },
   hero: {
     paddingTop: 60,
     paddingBottom: Spacing.xl,

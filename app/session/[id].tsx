@@ -360,7 +360,7 @@ function SetRow({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1, backgroundColor: Colors.bg },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   skipBtnText: { color: Colors.textSecondary, fontSize: 14 },
   lockBadge: { fontSize: 18 },
   lockedBanner: {
-    backgroundColor: Colors.neutral,
+    backgroundColor: Colors.surfaceElevated,
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.md,
     borderBottomWidth: 1,
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   },
   lockedBannerTitle: { ...Typography.body, fontWeight: '700', color: Colors.textPrimary },
   lockedBannerBody: { ...Typography.caption, color: Colors.textSecondary },
-  progressBar: { height: 4, backgroundColor: Colors.neutral },
+  progressBar: { height: 4, backgroundColor: Colors.surfaceElevated },
   progressFill: { height: '100%', backgroundColor: Colors.primary },
   progressLabel: { ...Typography.caption, color: Colors.textSecondary, paddingHorizontal: Spacing.xl, paddingVertical: Spacing.sm },
   scroll: { paddingHorizontal: Spacing.xl, paddingTop: Spacing.sm },
@@ -474,7 +474,7 @@ const exStyles = StyleSheet.create({
   headerLeft: { gap: 4 },
   typePill: {
     alignSelf: 'flex-start',
-    backgroundColor: Colors.neutral,
+    backgroundColor: Colors.surfaceElevated,
     borderRadius: Radius.pill,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -510,7 +510,7 @@ const setStyles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.neutral,
+    backgroundColor: Colors.surfaceElevated,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 8,

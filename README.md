@@ -55,9 +55,31 @@ The model only decides good vs. bad. The _specific_ error (knee cave, butt wink,
 
 ---
 
+## UI Design System
+
+The app uses a custom **Dark Luxury AI** design language built entirely in React Native StyleSheet + `expo-linear-gradient` (no web frameworks).
+
+| Token | Value | Used for |
+|---|---|---|
+| `bg` | `#060914` | Deep space background |
+| `surface` | `#0D1225` | Cards & panels |
+| `primary` | `#6366F1` | Indigo — primary actions, AI elements |
+| `cyan` | `#22D3EE` | Data metrics, highlights |
+| `gold` | `#F59E0B` | Streaks, achievements, PRs |
+| `success` | `#10B981` | Completed states, good form |
+
+Key patterns across every screen:
+- **Gradient CTAs** — `LinearGradient` from `#818CF8 → #6366F1 → #4338CA`
+- **Neon glow shadows** — `shadowColor: Colors.primary` with high `shadowOpacity`
+- **Top-border accent cards** — 2px colored stripe on card top edge
+- **Label → Title hierarchy** — uppercase tracking label above every section title
+- **Lift color coding** — Squat = indigo, Deadlift = gold, Bench = green
+
+---
+
 ## Tech stack
 
-**App** — React Native 0.81, Expo 54, expo-router 6, TypeScript 5.9, Supabase JS client.
+**App** — React Native 0.81, Expo 54, expo-router 6, TypeScript 5.9, Supabase JS client, expo-linear-gradient.
 **Backend** — Python 3.11, FastAPI, uvicorn, MediaPipe Tasks (Pose Landmarker), TensorFlow 2.21, scikit-learn, Anthropic SDK.
 **ML** — MediaPipe BlazePose (33-landmark), Keras Sequential MLP, MinMaxScaler.
 **Infra** — Supabase (auth + Postgres + RLS).
@@ -177,6 +199,9 @@ curl http://127.0.0.1:8001/health
 **Terminal 2 — Expo:**
 
 ```bash
+# First install the gradient library (required for the new UI)
+npx expo install expo-linear-gradient expo-blur
+
 npx expo start --clear
 ```
 
