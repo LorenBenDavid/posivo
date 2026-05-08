@@ -4,7 +4,8 @@ import {
   TouchableOpacity, KeyboardAvoidingView, Platform,
   ActivityIndicator,
 } from 'react-native';
-import { Colors, Typography, Spacing, Radius, Shadow } from '../../../src/constants/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Colors, Typography, Spacing, Radius } from '../../../src/constants/theme';
 import type { ChatMessage } from '../../../src/types';
 
 const MOCK_MESSAGES: ChatMessage[] = [
@@ -17,10 +18,10 @@ const MOCK_MESSAGES: ChatMessage[] = [
 ];
 
 const QUICK_REPLIES = [
-  "Why these weights for Week 1?",
+  "Why these weights?",
   "What is RPE?",
   "I have knee pain",
-  "Skip tomorrow's session",
+  "Skip tomorrow",
 ];
 
 export default function ChatScreen() {
@@ -28,7 +29,6 @@ export default function ChatScreen() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const flatListRef = useRef<FlatList>(null);
-  const coachName = 'Coach Rex';
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || loading) return;
@@ -42,7 +42,6 @@ export default function ChatScreen() {
     setInput('');
     setLoading(true);
 
-    // TODO: replace with actual API call to /chat/message
     await new Promise(r => setTimeout(r, 1500));
     const rexMsg: ChatMessage = {
       id: (Date.now() + 1).toString(),
@@ -58,17 +57,26 @@ export default function ChatScreen() {
   const renderMessage = ({ item }: { item: ChatMessage }) => {
     const isUser = item.role === 'USER';
     return (
-      <View style={[styles.messageRow, isUser && styles.messageRowUser]}>
+      <View style={[msgStyles.row, isUser && msgStyles.rowUser]}>
         {!isUser && (
-          <View style={styles.rexAvatar}>
-            <Text style={styles.rexAvatarText}>R</Text>
+          <LinearGradient colors={['#818CF8', '#6366F1']} style={msgStyles.avatar}>
+            <Text style={msgStyles.avatarText}>R</Text>
+          </LinearGradient>
+        )}
+        {isUser ? (
+          <LinearGradient
+            colors={['#818CF8', '#6366F1', '#4F46E5']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[msgStyles.bubble, msgStyles.bubbleUser]}
+          >
+            <Text style={[msgStyles.bubbleText, msgStyles.bubbleTextUser]}>{item.content}</Text>
+          </LinearGradient>
+        ) : (
+          <View style={[msgStyles.bubble, msgStyles.bubbleRex]}>
+            <Text style={msgStyles.bubbleText}>{item.content}</Text>
           </View>
         )}
-        <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleRex]}>
-          <Text style={[styles.bubbleText, isUser && styles.bubbleTextUser]}>
-            {item.content}
-          </Text>
-        </View>
       </View>
     );
   };
@@ -82,13 +90,23 @@ export default function ChatScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <View style={styles.rexHeaderAvatar}>
-            <Text style={styles.rexAvatarText}>R</Text>
-          </View>
+          <LinearGradient
+            colors={['#818CF8', '#6366F1']}
+            style={styles.headerAvatar}
+          >
+            <Text style={styles.headerAvatarText}>R</Text>
+          </LinearGradient>
+          <View style={styles.headerAvatarGlow} />
           <View>
-            <Text style={styles.headerTitle}>{coachName}</Text>
-            <Text style={styles.headerSub}>AI Powerlifting Coach</Text>
+            <Text style={styles.headerTitle}>Coach Rex</Text>
+            <View style={styles.headerStatusRow}>
+              <View style={styles.statusDot} />
+              <Text style={styles.headerSub}>AI Coach · Online</Text>
+            </View>
           </View>
+        </View>
+        <View style={styles.headerBadge}>
+          <Text style={styles.headerBadgeText}>AI</Text>
         </View>
       </View>
 
@@ -102,49 +120,72 @@ export default function ChatScreen() {
         showsVerticalScrollIndicator={false}
         onLayout={() => flatListRef.current?.scrollToEnd({ animated: false })}
         ListFooterComponent={loading ? (
-          <View style={styles.typingIndicator}>
-            <View style={styles.rexAvatar}>
-              <Text style={styles.rexAvatarText}>R</Text>
-            </View>
-            <View style={styles.typingBubble}>
-              <ActivityIndicator size="small" color={Colors.textSecondary} />
+          <View style={msgStyles.row}>
+            <LinearGradient colors={['#818CF8', '#6366F1']} style={msgStyles.avatar}>
+              <Text style={msgStyles.avatarText}>R</Text>
+            </LinearGradient>
+            <View style={[msgStyles.bubble, msgStyles.bubbleRex, styles.typingBubble]}>
+              <ActivityIndicator size="small" color={Colors.primaryLight} />
+              <Text style={styles.typingText}>Thinking...</Text>
             </View>
           </View>
         ) : null}
       />
 
       {/* Quick replies */}
-      <View style={styles.quickReplies}>
-        {QUICK_REPLIES.map(r => (
-          <TouchableOpacity key={r} style={styles.quickReplyBtn} onPress={() => sendMessage(r)}>
-            <Text style={styles.quickReplyText}>{r}</Text>
-          </TouchableOpacity>
-        ))}
+      <View style={styles.quickRepliesContainer}>
+        <FlatList
+          horizontal
+          data={QUICK_REPLIES}
+          keyExtractor={r => r}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.quickRepliesList}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.quickReplyBtn}
+              onPress={() => sendMessage(item)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.quickReplyText}>{item}</Text>
+            </TouchableOpacity>
+          )}
+        />
       </View>
 
-      {/* Input bar */}
+      {/* Input */}
       <View style={styles.inputBar}>
         <TextInput
           style={styles.input}
-          placeholder={`Ask ${coachName}...`}
-          placeholderTextColor={Colors.textSecondary}
+          placeholder="Ask Coach Rex..."
+          placeholderTextColor={Colors.textTertiary}
           value={input}
           onChangeText={setInput}
           multiline
           maxLength={1000}
         />
         <TouchableOpacity
-          style={[styles.sendBtn, (!input.trim() || loading) && styles.sendBtnDisabled]}
           onPress={() => sendMessage(input)}
           disabled={!input.trim() || loading}
+          activeOpacity={0.85}
         >
-          <Text style={styles.sendBtnText}>↑</Text>
+          {input.trim() && !loading ? (
+            <LinearGradient
+              colors={['#818CF8', '#6366F1']}
+              style={styles.sendBtn}
+            >
+              <Text style={styles.sendBtnText}>↑</Text>
+            </LinearGradient>
+          ) : (
+            <View style={[styles.sendBtn, styles.sendBtnDisabled]}>
+              <Text style={[styles.sendBtnText, { opacity: 0.3 }]}>↑</Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
 
       <View style={styles.disclaimer}>
         <Text style={styles.disclaimerText}>
-          {coachName} is an AI. For medical concerns, consult a healthcare professional.
+          Coach Rex is an AI. For medical concerns, consult a professional.
         </Text>
       </View>
     </KeyboardAvoidingView>
@@ -152,7 +193,8 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1, backgroundColor: Colors.bg },
+
   header: {
     backgroundColor: Colors.surface,
     paddingTop: 60,
@@ -164,125 +206,149 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  rexHeaderAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.primary,
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headerAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 12,
   },
+  headerAvatarGlow: {
+    position: 'absolute',
+    left: 0,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.primaryGlow,
+  },
+  headerAvatarText: { color: '#FFFFFF', fontWeight: '800', fontSize: 17 },
   headerTitle: { ...Typography.h3, color: Colors.textPrimary },
-  headerSub: { ...Typography.caption, color: Colors.textSecondary },
+  headerStatusRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.success },
+  headerSub: { ...Typography.small, color: Colors.textSecondary },
+  headerBadge: {
+    backgroundColor: Colors.primaryGlow,
+    borderRadius: Radius.xs,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: Colors.borderActive,
+  },
+  headerBadgeText: { fontSize: 10, fontWeight: '800', color: Colors.primaryLight, letterSpacing: 1 },
+
   messageList: {
     paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.lg,
     gap: Spacing.sm,
   },
-  messageRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: Spacing.sm,
-    marginBottom: Spacing.sm,
-  },
-  messageRowUser: { justifyContent: 'flex-end' },
-  rexAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexShrink: 0,
-  },
-  rexAvatarText: { color: Colors.surface, fontWeight: '700', fontSize: 14 },
-  bubble: {
-    maxWidth: '75%',
-    borderRadius: Radius.lg,
-    padding: Spacing.sm + 4,
-    ...Shadow.sm,
-  },
-  bubbleRex: {
+  typingBubble: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  typingText: { ...Typography.caption, color: Colors.textSecondary },
+
+  quickRepliesContainer: {
     backgroundColor: Colors.surface,
-    borderBottomLeftRadius: 4,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
   },
-  bubbleUser: {
-    backgroundColor: Colors.primary,
-    borderBottomRightRadius: 4,
-  },
-  bubbleText: { ...Typography.body, color: Colors.textPrimary, lineHeight: 22 },
-  bubbleTextUser: { color: Colors.surface },
-  typingIndicator: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: Spacing.sm,
-    marginBottom: Spacing.sm,
-  },
-  typingBubble: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    borderBottomLeftRadius: 4,
-    padding: Spacing.sm + 4,
-    paddingHorizontal: Spacing.md,
-    ...Shadow.sm,
-  },
-  quickReplies: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  quickRepliesList: {
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.sm,
     gap: Spacing.sm,
   },
   quickReplyBtn: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceElevated,
     borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm - 2,
-    borderWidth: 1.5,
-    borderColor: Colors.primary,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: Colors.borderActive,
   },
-  quickReplyText: { ...Typography.caption, color: Colors.primary, fontWeight: '500' },
+  quickReplyText: { ...Typography.caption, color: Colors.primaryLight, fontWeight: '500' },
+
   inputBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
     gap: Spacing.sm,
   },
   input: {
     flex: 1,
     minHeight: 44,
     maxHeight: 120,
-    backgroundColor: Colors.neutral,
+    backgroundColor: Colors.surfaceElevated,
     borderRadius: 22,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
+    paddingVertical: 11,
     fontSize: 16,
     color: Colors.textPrimary,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   sendBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  sendBtnDisabled: { opacity: 0.4 },
-  sendBtnText: { color: Colors.surface, fontSize: 20, fontWeight: '700' },
+  sendBtnDisabled: { backgroundColor: Colors.surfaceElevated },
+  sendBtnText: { color: '#FFFFFF', fontSize: 20, fontWeight: '700' },
+
   disclaimer: {
+    backgroundColor: Colors.surface,
     paddingHorizontal: Spacing.xl,
     paddingBottom: 8,
     paddingTop: 4,
+  },
+  disclaimerText: { ...Typography.small, color: Colors.textTertiary, textAlign: 'center' },
+});
+
+const msgStyles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: Spacing.sm,
+    marginBottom: Spacing.sm,
+  },
+  rowUser: { justifyContent: 'flex-end' },
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexShrink: 0,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+  },
+  avatarText: { color: '#FFFFFF', fontWeight: '800', fontSize: 13 },
+  bubble: {
+    maxWidth: '74%',
+    borderRadius: Radius.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  bubbleRex: {
     backgroundColor: Colors.surface,
+    borderBottomLeftRadius: 4,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
-  disclaimerText: {
-    ...Typography.small,
-    color: Colors.textSecondary,
-    textAlign: 'center',
+  bubbleUser: {
+    borderBottomRightRadius: 4,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
   },
+  bubbleText: { ...Typography.body, color: Colors.textPrimary, lineHeight: 22 },
+  bubbleTextUser: { color: '#FFFFFF' },
 });
